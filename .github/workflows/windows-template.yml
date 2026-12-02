@@ -12,6 +12,16 @@ on:
         required: false
         default: false
         type: boolean
+      msix_package_name:
+        description: "Package Name assigned to the app in Partner Center"
+        required: false
+        type: string
+        default: ""
+      msix_publisher:
+        description: "Publisher assigned to the app in Partner Center"
+        required: false
+        type: string
+        default: ""
 
 jobs:
   template:
@@ -42,6 +52,21 @@ jobs:
         run: |
           $version = (Get-Content -Path src/main.cpp -Raw) -replace 'constexpr auto Version = "1.0.0";', "constexpr auto Version = `"$env:VERSION`";"
           $version | Set-Content -Path src/main.cpp
+
+      - name: Validate MSIX identity configuration
+        shell: pwsh
+        env:
+          PACKAGE_NAME: ${{ inputs.msix_package_name }}
+          PACKAGE_PUBLISHER: ${{ inputs.msix_publisher }}
+        run: |
+          $hasPackageName = -not [string]::IsNullOrWhiteSpace($env:PACKAGE_NAME)
+          $hasPublisher = -not [string]::IsNullOrWhiteSpace($env:PACKAGE_PUBLISHER)
+          if ($hasPackageName -xor $hasPublisher) {
+            throw "Set both MSIX_PACKAGE_NAME and MSIX_PUBLISHER, or leave both unset."
+          }
+          if (-not $hasPackageName) {
+            Write-Warning "MSIX packaging skipped. Configure MSIX_PACKAGE_NAME and MSIX_PUBLISHER from Partner Center to enable it."
+          }
 
       # Qt 6.11 moved the Windows online repository into toolchain-specific
       # folders (qt6_6112_msvc2022_64) that aqtinstall 3.3.0 cannot resolve, so
@@ -83,11 +108,34 @@ jobs:
         run: |
           7z a SQLiteQueryAnalyzer_Windows.zip ${{ github.workspace }}\build\Release\SQLiteQueryAnalyzer.exe -r
 
+      - name: Build MSIX package
+        if: inputs.msix_package_name != '' && inputs.msix_publisher != ''
+        shell: pwsh
+        env:
+          PACKAGE_NAME: ${{ inputs.msix_package_name }}
+          PACKAGE_PUBLISHER: ${{ inputs.msix_publisher }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          pwsh -NoProfile -File dist\msix\package.ps1 `
+            -BuildDirectory .\build\Release `
+            -PackageName $env:PACKAGE_NAME `
+            -Publisher $env:PACKAGE_PUBLISHER `
+            -Version $env:VERSION `
+            -OutputPath .\artifacts\SQLiteQueryAnalyzer.msix
+
       - name: Publish Build
         uses: actions/upload-artifact@master
         with:
           name: SQLiteQuerAnalyzer_Windows_v${{ inputs.version }}
           path: ${{ runner.temp }}\SQLiteQueryAnalyzer_Windows.zip
+
+      - name: Publish MSIX package
+        if: inputs.msix_package_name != '' && inputs.msix_publisher != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: SQLiteQueryAnalyzer_MSIX_v${{ inputs.version }}
+          path: artifacts\SQLiteQueryAnalyzer.msix
+          if-no-files-found: error
 
       - name: Inno Setup
         working-directory: ${{ github.workspace }}

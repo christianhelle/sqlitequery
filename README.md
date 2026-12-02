@@ -50,6 +50,8 @@ curl -fsSL https://christianhelle.com/sqlitequery/install.sh | bash
 
 Pre-built binaries for all platforms are available on the [GitHub Releases](https://github.com/christianhelle/sqlitequery/releases/latest) page.
 
+For Microsoft Store packaging and submission, see the [Microsoft Store submission guide](docs/microsoft-store.md).
+
 For more detailed installation instructions, visit the [Documentation Website](https://christianhelle.github.io/sqlitequery/).
 
 ## CLI Usage
