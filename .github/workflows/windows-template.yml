@@ -22,10 +22,21 @@ on:
         required: false
         type: string
         default: ""
+      msix_publisher_display_name:
+        description: "Publisher display name assigned to the app in Partner Center"
+        required: false
+        type: string
+        default: ""
+    outputs:
+      msix_enabled:
+        description: "Whether MSIX packaging is enabled"
+        value: ${{ jobs.template.outputs.msix_enabled }}
 
 jobs:
   template:
     runs-on: windows-latest
+    outputs:
+      msix_enabled: ${{ steps.validate-msix-identity.outputs.enabled }}
     steps:
       - uses: actions/checkout@v4
 
@@ -54,18 +65,24 @@ jobs:
           $version | Set-Content -Path src/main.cpp
 
       - name: Validate MSIX identity configuration
+        id: validate-msix-identity
         shell: pwsh
         env:
           PACKAGE_NAME: ${{ inputs.msix_package_name }}
           PACKAGE_PUBLISHER: ${{ inputs.msix_publisher }}
+          PACKAGE_PUBLISHER_DISPLAY_NAME: ${{ inputs.msix_publisher_display_name }}
         run: |
           $hasPackageName = -not [string]::IsNullOrWhiteSpace($env:PACKAGE_NAME)
           $hasPublisher = -not [string]::IsNullOrWhiteSpace($env:PACKAGE_PUBLISHER)
-          if ($hasPackageName -xor $hasPublisher) {
-            throw "Set both MSIX_PACKAGE_NAME and MSIX_PUBLISHER, or leave both unset."
+          $hasPublisherDisplayName = -not [string]::IsNullOrWhiteSpace($env:PACKAGE_PUBLISHER_DISPLAY_NAME)
+          $identityValues = @($hasPackageName, $hasPublisher, $hasPublisherDisplayName)
+          if (($identityValues | Where-Object { $_ }).Count -notin @(0, 3)) {
+            throw "Set MSIX_PACKAGE_NAME, MSIX_PUBLISHER, and MSIX_PUBLISHER_DISPLAY_NAME together, or leave all unset."
           }
-          if (-not $hasPackageName) {
-            Write-Warning "MSIX packaging skipped. Configure MSIX_PACKAGE_NAME and MSIX_PUBLISHER from Partner Center to enable it."
+          $enabled = $hasPackageName -and $hasPublisher -and $hasPublisherDisplayName
+          "enabled=$($enabled.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+          if (-not $enabled) {
+            Write-Warning "MSIX packaging skipped. Configure MSIX_PACKAGE_NAME, MSIX_PUBLISHER, and MSIX_PUBLISHER_DISPLAY_NAME from Partner Center to enable it."
           }
 
       # Qt 6.11 moved the Windows online repository into toolchain-specific
@@ -109,18 +126,20 @@ jobs:
           7z a SQLiteQueryAnalyzer_Windows.zip ${{ github.workspace }}\build\Release\SQLiteQueryAnalyzer.exe -r
 
       - name: Build MSIX package
-        if: inputs.msix_package_name != '' && inputs.msix_publisher != ''
+        if: steps.validate-msix-identity.outputs.enabled == 'true'
         shell: pwsh
         env:
           PACKAGE_NAME: ${{ inputs.msix_package_name }}
           PACKAGE_PUBLISHER: ${{ inputs.msix_publisher }}
-          VERSION: ${{ inputs.version }}
+          PACKAGE_PUBLISHER_DISPLAY_NAME: ${{ inputs.msix_publisher_display_name }}
+          RUN_ID: ${{ github.run_id }}
         run: |
           pwsh -NoProfile -File dist\msix\package.ps1 `
             -BuildDirectory .\build\Release `
             -PackageName $env:PACKAGE_NAME `
             -Publisher $env:PACKAGE_PUBLISHER `
-            -Version $env:VERSION `
+            -PublisherDisplayName $env:PACKAGE_PUBLISHER_DISPLAY_NAME `
+            -RunId $env:RUN_ID `
             -OutputPath .\artifacts\SQLiteQueryAnalyzer.msix
 
       - name: Publish Build
@@ -130,11 +149,13 @@ jobs:
           path: ${{ runner.temp }}\SQLiteQueryAnalyzer_Windows.zip
 
       - name: Publish MSIX package
-        if: inputs.msix_package_name != '' && inputs.msix_publisher != ''
+        if: steps.validate-msix-identity.outputs.enabled == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: SQLiteQueryAnalyzer_MSIX_v${{ inputs.version }}
-          path: artifacts\SQLiteQueryAnalyzer.msix
+          path: |
+            artifacts\SQLiteQueryAnalyzer.msix
+            artifacts\SQLiteQueryAnalyzer.msix.cer
           if-no-files-found: error
 
       - name: Inno Setup

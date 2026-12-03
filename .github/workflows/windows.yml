@@ -22,4 +22,5 @@ jobs:
       release: false
       msix_package_name: ${{ vars.MSIX_PACKAGE_NAME }}
       msix_publisher: ${{ vars.MSIX_PUBLISHER }}
+      msix_publisher_display_name: ${{ vars.MSIX_PUBLISHER_DISPLAY_NAME }}
     secrets: inherit

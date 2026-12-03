@@ -10,7 +10,10 @@ param (
     [string] $Publisher,
 
     [Parameter(Mandatory)]
-    [string] $Version,
+    [string] $PublisherDisplayName,
+
+    [Parameter(Mandatory)]
+    [string] $RunId,
 
     [Parameter(Mandatory)]
     [string] $OutputPath
@@ -18,22 +21,24 @@ param (
 
 $ErrorActionPreference = "Stop"
 
-if ([string]::IsNullOrWhiteSpace($PackageName) -or [string]::IsNullOrWhiteSpace($Publisher)) {
-    throw "PackageName and Publisher must match the identity assigned to the app in Partner Center."
+if ([string]::IsNullOrWhiteSpace($PackageName) -or
+    [string]::IsNullOrWhiteSpace($Publisher) -or
+    [string]::IsNullOrWhiteSpace($PublisherDisplayName)) {
+    throw "PackageName, Publisher, and PublisherDisplayName must match the identity assigned to the app in Partner Center."
 }
 
-$versionParts = $Version.Split(".")
-if ($versionParts.Count -eq 3) {
-    if ([int]$versionParts[0] -eq 0) {
-        $versionParts[0] = "1"
-    }
-    $Version = "$($versionParts -join '.').0"
+if ($RunId -notmatch "^\d+$") {
+    throw "RunId must be a numeric GitHub Actions run ID."
 }
-if ($Version -notmatch "^[1-9]\d{0,4}\.\d{1,4}\.\d{1,4}\.\d{1,4}$" -or
-    @($Version.Split(".") | Where-Object { [int]$_ -gt 65535 }).Count -gt 0 -or
-    [int]$Version.Split(".")[3] -ne 0) {
-    throw "Version must be a valid four-part Store package version with values no greater than 65535 and a fourth part of 0."
+$runIdValue = [UInt64]$RunId
+$maxRunId = [UInt64]65535 * [UInt64]65536 * [UInt64]65536
+if ($runIdValue -ge $maxRunId) {
+    throw "RunId exceeds the supported range for a four-part Store package version."
 }
+$versionMajor = [Math]::Floor($runIdValue / ([UInt64]65536 * [UInt64]65536)) + 1
+$versionMinor = [Math]::Floor(($runIdValue % ([UInt64]65536 * [UInt64]65536)) / [UInt64]65536)
+$versionBuild = $runIdValue % [UInt64]65536
+$Version = "$versionMajor.$versionMinor.$versionBuild.0"
 
 $buildPath = (Resolve-Path -LiteralPath $BuildDirectory).Path
 $executablePath = Join-Path $buildPath "SQLiteQueryAnalyzer.exe"
@@ -99,6 +104,7 @@ try {
     $replacements = @{
         "__PACKAGE_NAME__" = [System.Security.SecurityElement]::Escape($PackageName)
         "__PACKAGE_PUBLISHER__" = [System.Security.SecurityElement]::Escape($Publisher)
+        "__PUBLISHER_DISPLAY_NAME__" = [System.Security.SecurityElement]::Escape($PublisherDisplayName)
         "__PACKAGE_VERSION__" = $Version
     }
     foreach ($placeholder in $replacements.Keys) {
@@ -120,6 +126,10 @@ try {
         -Subject $Publisher `
         -CertStoreLocation Cert:\CurrentUser\My
     try {
+        Export-Certificate `
+            -Cert $signingCertificate `
+            -FilePath "$outputFullPath.cer" `
+            -Force | Out-Null
         & $signTool sign /fd SHA256 /sha1 $signingCertificate.Thumbprint $outputFullPath
         if ($LASTEXITCODE -ne 0) {
             throw "SignTool.exe failed with exit code $LASTEXITCODE."
