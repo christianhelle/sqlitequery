@@ -22,11 +22,15 @@ The Windows workflow skips MSIX packaging until all three variables are set. It 
 
 The package targets x64 Windows Desktop and Windows 10 version 1809 (build 17763) or later. It declares the Microsoft Visual C++ desktop framework dependency so Windows can provide the runtime when the package is installed. Its four-part package version is derived monotonically from the repository-wide GitHub Actions run ID, avoiding version regressions between the independent Windows and release workflows. The fourth part remains `0` as required for Store packages.
 
+Workflow runs can finish out of order, and rerunning a workflow keeps the same run ID and package version. Submit a package from the newest run only after confirming its version is higher than the version already published; start a new workflow run if you need a higher version.
+
 The package is signed during CI with a temporary self-signed certificate matching the Partner Center publisher; Microsoft replaces the package signature after certification. No long-lived signing certificate or signing secret is required. To deploy a CI package on a test machine for local validation, trust the accompanying public certificate in the machine's **Trusted People** store first (this requires an elevated PowerShell prompt):
 
 ```powershell
-Import-Certificate -FilePath .\SQLiteQueryAnalyzer.msix.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople
+Import-Certificate -FilePath '.\SQLiteQueryAnalyzer MSIX test certificate v<version>.cer' -CertStoreLocation Cert:\LocalMachine\TrustedPeople
 ```
+
+Replace `<version>` with the release version. The workflow artifact uses the filename `SQLiteQueryAnalyzer.msix.cer`.
 
 Remove the temporary certificate from that store after testing. Do not install this test certificate on customer machines; Store-delivered packages are signed by Microsoft.
 
