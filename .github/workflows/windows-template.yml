@@ -167,7 +167,8 @@ jobs:
         uses: actions/upload-artifact@master
         with:
           name: SQLiteQuerAnalyzer_Windows_Installer_v${{ inputs.version }}
-          path: ${{ github.workspace }}\artifacts\SQLiteQueryAnalyzer-Setup.exe
+          path: ${{ github.workspace }}\dist\artifacts\SQLiteQueryAnalyzer-Setup.exe
+          if-no-files-found: error
 
       - name: Build Chocolatey Package
         working-directory: ${{ github.workspace }}\dist\chocolatey
