@@ -20,4 +20,7 @@ jobs:
     with:
       version: 0.3.${{ github.run_number }}
       release: false
+      msix_package_name: ${{ vars.MSIX_PACKAGE_NAME }}
+      msix_publisher: ${{ vars.MSIX_PUBLISHER }}
+      msix_publisher_display_name: ${{ vars.MSIX_PUBLISHER_DISPLAY_NAME }}
     secrets: inherit
