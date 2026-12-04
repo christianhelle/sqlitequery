@@ -73,31 +73,9 @@ try {
     $assetsPath = Join-Path $stagePath "Assets"
     New-Item -ItemType Directory -Path $assetsPath | Out-Null
 
-    Add-Type -AssemblyName System.Drawing
-    $iconPath = Join-Path $PSScriptRoot "..\..\src\resources\icon.ico"
-    $icon = [System.Drawing.Icon]::new((Resolve-Path -LiteralPath $iconPath).Path)
-    try {
-        foreach ($size in @(44, 50, 150)) {
-            $bitmap = [System.Drawing.Bitmap]::new($size, $size)
-            $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
-            try {
-                $graphics.Clear([System.Drawing.Color]::Transparent)
-                $graphics.DrawIcon($icon, [System.Drawing.Rectangle]::new(0, 0, $size, $size))
-                $assetName = switch ($size) {
-                    44 { "Square44x44Logo.png" }
-                    50 { "StoreLogo.png" }
-                    150 { "Square150x150Logo.png" }
-                }
-                $bitmap.Save((Join-Path $assetsPath $assetName), [System.Drawing.Imaging.ImageFormat]::Png)
-            }
-            finally {
-                $graphics.Dispose()
-                $bitmap.Dispose()
-            }
-        }
-    }
-    finally {
-        $icon.Dispose()
+    $logoSourcePath = Join-Path $PSScriptRoot "..\..\images"
+    foreach ($assetName in @("Square44x44Logo.png", "StoreLogo.png", "Square150x150Logo.png")) {
+        Copy-Item -LiteralPath (Join-Path $logoSourcePath $assetName) -Destination (Join-Path $assetsPath $assetName)
     }
 
     $manifestTemplate = Get-Content -LiteralPath (Join-Path $PSScriptRoot "AppxManifest.xml") -Raw

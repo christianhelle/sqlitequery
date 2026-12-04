@@ -2,6 +2,10 @@
 
 The Windows workflow can produce an x64 MSIX package for the Microsoft Store. The existing Windows ZIP and Inno Setup installer remain available independently.
 
+## Store logos
+
+The MSIX package uses `images/Square44x44Logo.png` (44 x 44), `images/StoreLogo.png` (50 x 50), and `images/Square150x150Logo.png` (150 x 150). `images/StoreListingLogo.png` (300 x 300) is the recommended app tile icon for the Store listing; upload it in Partner Center separately.
+
 ## Configure the app identity
 
 1. Create the app in [Partner Center](https://partner.microsoft.com/dashboard) and open **Product management > Product identity**.
