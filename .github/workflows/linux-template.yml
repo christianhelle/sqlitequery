@@ -67,6 +67,14 @@ jobs:
           name: Linux_Binary_v${{ inputs.version }}
           path: |
             SQLiteQueryAnalyzer-${{ inputs.version }}-Linux.zip
+          if-no-files-found: error
+
+      - name: Publish TGZ archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: Linux_TGZ_v${{ inputs.version }}
+          path: SQLiteQueryAnalyzer-${{ inputs.version }}-Linux.tar.gz
+          if-no-files-found: error
 
       - name: Publish Debian package
         uses: actions/upload-artifact@v4
@@ -74,6 +82,7 @@ jobs:
           name: Debian_Package_v${{ inputs.version }}
           path: |
             SQLiteQueryAnalyzer-${{ inputs.version }}-Linux.deb
+          if-no-files-found: error
 
       - name: Publish RPM package
         uses: actions/upload-artifact@v4
@@ -81,6 +90,7 @@ jobs:
           name: RPM_Package_v${{ inputs.version }}
           path: |
             SQLiteQueryAnalyzer-${{ inputs.version }}-Linux.rpm
+          if-no-files-found: error
 
     #- name: Publish Snap package
     #  uses: actions/upload-artifact@v4
