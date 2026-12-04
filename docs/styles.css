@@ -590,6 +590,72 @@ body {
     color: var(--text-color);
 }
 
+/* Privacy Policy */
+.legal {
+    padding: 4rem 0 5rem;
+    background: var(--bg-secondary);
+}
+
+.legal .container {
+    max-width: 800px;
+}
+
+.legal h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin: 2.5rem 0 0.75rem;
+    color: var(--text-color);
+}
+
+.legal h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin: 1.75rem 0 0.5rem;
+    color: var(--text-color);
+}
+
+.legal p,
+.legal li {
+    color: var(--text-muted);
+    line-height: 1.7;
+}
+
+.legal p + p {
+    margin-top: 1rem;
+}
+
+.legal ul {
+    margin-top: 0.75rem;
+    padding-left: 1.5rem;
+}
+
+.legal li {
+    margin-bottom: 0.4rem;
+}
+
+.legal a {
+    color: var(--primary-color);
+    text-decoration: none;
+}
+
+.legal a:hover {
+    text-decoration: underline;
+}
+
+.legal code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+}
+
+.legal-updated {
+    font-size: 0.875rem;
+    margin-bottom: 2rem;
+}
+
+.legal-summary {
+    font-size: 1.05rem;
+}
+
 /* Footer */
 .footer {
     background: var(--text-color);
