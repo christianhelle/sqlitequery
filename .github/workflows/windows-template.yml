@@ -123,7 +123,7 @@ jobs:
       - name: Zip build
         working-directory: ${{ runner.temp }}
         run: |
-          7z a SQLiteQueryAnalyzer_Windows.zip ${{ github.workspace }}\build\Release\SQLiteQueryAnalyzer.exe -r
+          7z a SQLiteQueryAnalyzer_Windows.zip ${{ github.workspace }}\build\Release\ -r
 
       - name: Build MSIX package
         if: steps.validate-msix-identity.outputs.enabled == 'true'
