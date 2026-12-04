@@ -13,6 +13,12 @@ The Windows workflow can produce an x64 MSIX package for the Microsoft Store. Th
 
 The Windows workflow skips MSIX packaging until all three variables are set. It fails if only some are configured. Do not use the example identities from documentation or create a certificate for a different publisher.
 
+## Privacy policy
+
+Partner Center requires a privacy policy URL. Use the published policy at
+<https://christianhelle.com/sqlitequery/privacy.html>. Its source is
+`docs/privacy.html`.
+
 ## Build and submit
 
 1. Run the Windows workflow, or the release workflow after configuring the identity.
