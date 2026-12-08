@@ -36,8 +36,9 @@ making database operations seamless and straightforward.
 
 ### Quick Install
 
-#### Windows (Microsoft Store)
-Download [here](https://apps.microsoft.com/detail/9n8250p1d3mf?hl=en-US&gl)
+<a href="https://get.microsoft.com/installer/download/9n8250p1d3mf?referrer=appbadge" target="_self" >
+	<img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200"/>
+</a>
 
 #### Windows (PowerShell)
 ```pwsh
