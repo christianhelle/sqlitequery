@@ -37,7 +37,7 @@ making database operations seamless and straightforward.
 ### Quick Install
 
 #### Windows (Microsoft Store)
-Download [here]8https://apps.microsoft.com/detail/9n8250p1d3mf?hl=en-US&gl)
+Download [here](https://apps.microsoft.com/detail/9n8250p1d3mf?hl=en-US&gl)
 
 #### Windows (PowerShell)
 ```pwsh
