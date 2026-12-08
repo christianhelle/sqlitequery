@@ -42,7 +42,7 @@ making database operations seamless and straightforward.
 
 #### Windows (PowerShell)
 ```pwsh
-Invoke-RestMethod https://christianhelle.com/sqlitequery/install.ps1 | Invoke-Expression
+irm https://christianhelle.com/sqlitequery/install.ps1 | iex
 ```
 
 #### Linux / macOS (Bash)
